@@ -1,0 +1,510 @@
+{
+  "entities": {
+    "PublicProduct": {
+      "title": "PublicProduct",
+      "description": "Public storefront pharmacy catalog item visible to all visitors without exposing wholesale cost or supplier PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "barcode": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "عناية بالبشرة",
+            "فيتامينات ومكملات",
+            "أدوية وعلاجات",
+            "عناية بالطفل"
+          ]
+        },
+        "scientificName": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "tradeName": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "activeIngredient": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "composition": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "indications": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "dosage": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "manufacturer": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "specifications": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2500
+        },
+        "originalPrice": {
+          "type": "number"
+        },
+        "offerPrice": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["ر.س", "ر.ي"]
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "minStockThreshold": {
+          "type": "number"
+        },
+        "expiryDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "supplierName": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "referencePhotos": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "specifications",
+        "originalPrice",
+        "currency",
+        "quantity",
+        "imageUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductPrivateDetails": {
+      "title": "ProductPrivateDetails",
+      "description": "Admin-only private product metrics including wholesale purchase price and supplier email.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "purchasePrice": {
+          "type": "number"
+        },
+        "supplierEmail": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "updatedAt"]
+    },
+    "StorePublicLocation": {
+      "title": "StorePublicLocation",
+      "description": "Public pharmacy storefront identity, working hours, address, phone, and map coordinates.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "workingHours": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "googleMapsUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "clientUpdatedAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "address",
+        "workingHours",
+        "phone",
+        "googleMapsUrl",
+        "clientUpdatedAt",
+        "updatedAt"
+      ]
+    },
+    "SubAccountRecord": {
+      "title": "SubAccountRecord",
+      "description": "Admin-managed pharmacist sub-account with permissions and attendance log summary.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "pin": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "permissions": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "webAuthnCredentialId": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "attendanceLog": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "roleTitle",
+        "pin",
+        "active",
+        "permissions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseOrderRecord": {
+      "title": "PurchaseOrderRecord",
+      "description": "Admin-only supplier purchase order.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "poNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "supplierName": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "supplierEmail": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "sent"]
+        },
+        "sentAt": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "items": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "poNumber",
+        "createdAt",
+        "supplierName",
+        "supplierEmail",
+        "status",
+        "items",
+        "updatedAt"
+      ]
+    },
+    "CompletedOrderRecord": {
+      "title": "CompletedOrderRecord",
+      "description": "Admin-only completed sales order record for profit analytics.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "source": {
+          "type": "string",
+          "enum": ["proforma", "inquiry", "direct"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed"]
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "source",
+        "status",
+        "createdAt",
+        "items",
+        "updatedAt"
+      ]
+    },
+    "AdminConfigRecord": {
+      "title": "AdminConfigRecord",
+      "description": "Admin-only configuration documents (stock alerts, security PIN/fingerprint, catalog sync metadata).",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["stock_alerts", "admin_security", "catalog_meta"]
+        },
+        "payload": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["kind", "payload", "updatedAt"]
+    },
+    "AdminRoleRecord": {
+      "title": "AdminRoleRecord",
+      "description": "Admin authorization marker keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"]
+        }
+      },
+      "required": ["email", "role"]
+    },
+    "EyePrintRecord": {
+      "title": "EyePrintRecord",
+      "description": "Admin-only iris and periocular biometric profile bound to owner or pharmacist sub-account, distinguishing right vs left eye and individual users.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "eyeSide": {
+          "type": "string",
+          "enum": ["right", "left"]
+        },
+        "ownerType": {
+          "type": "string",
+          "enum": ["owner", "pharmacist"]
+        },
+        "accountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "descriptor": {
+          "type": "array"
+        },
+        "irisHueMean": {
+          "type": "number"
+        },
+        "lateralAsymmetry": {
+          "type": "number"
+        },
+        "qualityScore": {
+          "type": "number"
+        },
+        "thumbnailDataUrl": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "enrolledAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "eyeSide",
+        "ownerType",
+        "displayName",
+        "roleTitle",
+        "descriptor",
+        "irisHueMean",
+        "lateralAsymmetry",
+        "qualityScore",
+        "enrolledAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/PublicProduct" },
+      "description": "Public storefront pharmacy catalog items visible to all visitors."
+    },
+    "/product_private/{productId}": {
+      "schema": { "$ref": "#/entities/ProductPrivateDetails" },
+      "description": "Admin-only wholesale purchase cost and supplier email per product."
+    },
+    "/store_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StorePublicLocation" },
+      "description": "Public pharmacy location and contact details (document ID: public_location)."
+    },
+    "/sub_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/SubAccountRecord" },
+      "description": "Admin-only pharmacist sub-accounts and attendance logs."
+    },
+    "/eye_prints/{eyePrintId}": {
+      "schema": { "$ref": "#/entities/EyePrintRecord" },
+      "description": "Admin-only registered eye-print biometric templates linked to owner or pharmacist sub-accounts."
+    },
+    "/purchase_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrderRecord" },
+      "description": "Admin-only supplier purchase orders."
+    },
+    "/completed_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/CompletedOrderRecord" },
+      "description": "Admin-only completed sales records."
+    },
+    "/admin_config/{configId}": {
+      "schema": { "$ref": "#/entities/AdminConfigRecord" },
+      "description": "Admin-only stock alert settings, security settings, and catalog sync metadata."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRoleRecord" },
+      "description": "Trusted admin UID registry."
+    }
+  }
+}

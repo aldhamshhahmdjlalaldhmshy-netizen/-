@@ -1,0 +1,547 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'aldhamshhahmdjlalaldhmshy@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number);
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'category',
+          'specifications',
+          'originalPrice',
+          'currency',
+          'quantity',
+          'imageUrl',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'barcode',
+          'name',
+          'category',
+          'scientificName',
+          'tradeName',
+          'activeIngredient',
+          'composition',
+          'indications',
+          'dosage',
+          'manufacturer',
+          'specifications',
+          'originalPrice',
+          'offerPrice',
+          'currency',
+          'quantity',
+          'minStockThreshold',
+          'expiryDate',
+          'supplierName',
+          'imageUrl',
+          'referencePhotos',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isNonEmptyString(data.name, 240) &&
+        data.category in ['عناية بالبشرة', 'فيتامينات ومكملات', 'أدوية وعلاجات', 'عناية بالطفل'] &&
+        isNonEmptyString(data.specifications, 2500) &&
+        data.originalPrice is number &&
+        data.originalPrice >= 0 &&
+        data.currency in ['ر.س', 'ر.ي'] &&
+        data.quantity is number &&
+        data.quantity >= 0 &&
+        data.imageUrl is string &&
+        data.imageUrl.size() <= 350000 &&
+        data.createdAt is number &&
+        data.createdAt >= 0 &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time &&
+        isOptionalString(data, 'barcode', 120) &&
+        isOptionalString(data, 'scientificName', 320) &&
+        isOptionalString(data, 'tradeName', 320) &&
+        isOptionalString(data, 'activeIngredient', 500) &&
+        isOptionalString(data, 'composition', 1500) &&
+        isOptionalString(data, 'indications', 2500) &&
+        isOptionalString(data, 'dosage', 2000) &&
+        isOptionalString(data, 'manufacturer', 240) &&
+        isOptionalString(data, 'expiryDate', 40) &&
+        isOptionalString(data, 'supplierName', 240) &&
+        isOptionalNumber(data, 'offerPrice') &&
+        isOptionalNumber(data, 'minStockThreshold') &&
+        (!('referencePhotos' in data) || (
+          data.referencePhotos is list &&
+          data.referencePhotos.size() <= 6 &&
+          (data.referencePhotos.size() == 0 || data.referencePhotos[0] is map)
+        ));
+    }
+
+    function isValidProductPrivate(data) {
+      return data.keys().hasAll(['productId', 'updatedAt']) &&
+        data.keys().hasOnly(['productId', 'purchasePrice', 'supplierEmail', 'updatedAt']) &&
+        isValidId(data.productId) &&
+        isOptionalNumber(data, 'purchasePrice') &&
+        isOptionalString(data, 'supplierEmail', 240) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidStoreLocation(data) {
+      return data.keys().hasAll([
+          'name',
+          'address',
+          'workingHours',
+          'phone',
+          'googleMapsUrl',
+          'clientUpdatedAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'address',
+          'workingHours',
+          'phone',
+          'googleMapsUrl',
+          'latitude',
+          'longitude',
+          'clientUpdatedAt',
+          'updatedAt'
+        ]) &&
+        isNonEmptyString(data.name, 200) &&
+        isNonEmptyString(data.address, 400) &&
+        isNonEmptyString(data.workingHours, 200) &&
+        isNonEmptyString(data.phone, 60) &&
+        data.googleMapsUrl is string &&
+        data.googleMapsUrl.size() <= 1000 &&
+        isOptionalNumber(data, 'latitude') &&
+        isOptionalNumber(data, 'longitude') &&
+        data.clientUpdatedAt is number &&
+        data.clientUpdatedAt >= 0 &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidSubAccount(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'roleTitle',
+          'pin',
+          'active',
+          'permissions',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'name',
+          'roleTitle',
+          'pin',
+          'active',
+          'permissions',
+          'createdAt',
+          'webAuthnCredentialId',
+          'attendanceLog',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isNonEmptyString(data.name, 160) &&
+        isNonEmptyString(data.roleTitle, 160) &&
+        isNonEmptyString(data.pin, 32) &&
+        data.active is bool &&
+        data.permissions is map &&
+        data.createdAt is number &&
+        data.createdAt >= 0 &&
+        isOptionalString(data, 'webAuthnCredentialId', 512) &&
+        (!('attendanceLog' in data) || (
+          data.attendanceLog is list &&
+          data.attendanceLog.size() <= 500 &&
+          (data.attendanceLog.size() == 0 || data.attendanceLog[0] is map)
+        )) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidEyePrint(data) {
+      return data.keys().hasAll([
+          'id',
+          'label',
+          'eyeSide',
+          'ownerType',
+          'displayName',
+          'roleTitle',
+          'descriptor',
+          'irisHueMean',
+          'lateralAsymmetry',
+          'qualityScore',
+          'enrolledAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'label',
+          'eyeSide',
+          'ownerType',
+          'accountId',
+          'displayName',
+          'roleTitle',
+          'descriptor',
+          'irisHueMean',
+          'lateralAsymmetry',
+          'qualityScore',
+          'thumbnailDataUrl',
+          'enrolledAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isNonEmptyString(data.label, 160) &&
+        data.eyeSide in ['right', 'left'] &&
+        data.ownerType in ['owner', 'pharmacist'] &&
+        isOptionalString(data, 'accountId', 128) &&
+        isNonEmptyString(data.displayName, 160) &&
+        isNonEmptyString(data.roleTitle, 160) &&
+        data.descriptor is list &&
+        data.descriptor.size() >= 32 &&
+        data.descriptor.size() <= 256 &&
+        data.descriptor[0] is number &&
+        data.irisHueMean is number &&
+        data.lateralAsymmetry is number &&
+        data.qualityScore is number &&
+        data.qualityScore >= 0 &&
+        data.qualityScore <= 100 &&
+        isOptionalString(data, 'thumbnailDataUrl', 40000) &&
+        data.enrolledAt is number &&
+        data.enrolledAt >= 0 &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidPurchaseOrder(data) {
+      return data.keys().hasAll([
+          'id',
+          'poNumber',
+          'createdAt',
+          'supplierName',
+          'supplierEmail',
+          'status',
+          'items',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'poNumber',
+          'createdAt',
+          'supplierName',
+          'supplierEmail',
+          'status',
+          'sentAt',
+          'notes',
+          'items',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isNonEmptyString(data.poNumber, 80) &&
+        data.createdAt is number &&
+        data.createdAt >= 0 &&
+        data.supplierName is string &&
+        data.supplierName.size() <= 240 &&
+        data.supplierEmail is string &&
+        data.supplierEmail.size() <= 240 &&
+        data.status in ['draft', 'sent'] &&
+        isOptionalNumber(data, 'sentAt') &&
+        isOptionalString(data, 'notes', 1500) &&
+        data.items is list &&
+        data.items.size() <= 200 &&
+        (data.items.size() == 0 || data.items[0] is map) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidCompletedOrder(data) {
+      return data.keys().hasAll([
+          'id',
+          'orderNumber',
+          'source',
+          'status',
+          'createdAt',
+          'items',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'orderNumber',
+          'customerName',
+          'source',
+          'status',
+          'createdAt',
+          'items',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isNonEmptyString(data.orderNumber, 80) &&
+        isOptionalString(data, 'customerName', 160) &&
+        data.source in ['proforma', 'inquiry', 'direct'] &&
+        data.status == 'completed' &&
+        data.createdAt is number &&
+        data.createdAt >= 0 &&
+        data.items is list &&
+        data.items.size() <= 200 &&
+        (data.items.size() == 0 || data.items[0] is map) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdminConfig(data) {
+      return data.keys().hasAll(['kind', 'payload', 'updatedAt']) &&
+        data.keys().hasOnly(['kind', 'payload', 'updatedAt']) &&
+        data.kind in ['stock_alerts', 'admin_security', 'catalog_meta'] &&
+        data.payload is map &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().id == productId;
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'barcode',
+          'name',
+          'category',
+          'scientificName',
+          'tradeName',
+          'activeIngredient',
+          'composition',
+          'indications',
+          'dosage',
+          'manufacturer',
+          'specifications',
+          'originalPrice',
+          'offerPrice',
+          'currency',
+          'quantity',
+          'minStockThreshold',
+          'expiryDate',
+          'supplierName',
+          'imageUrl',
+          'referencePhotos',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /product_private/{productId} {
+      allow get, delete: if isAdmin() && isValidId(productId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProductPrivate(incoming()) &&
+        incoming().productId == productId;
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProductPrivate(incoming()) &&
+        incoming().productId == existing().productId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'purchasePrice',
+          'supplierEmail',
+          'updatedAt'
+        ]);
+    }
+
+    match /store_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'public_location';
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'public_location' &&
+        isValidStoreLocation(incoming());
+      allow update: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'public_location' &&
+        isValidStoreLocation(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'address',
+          'workingHours',
+          'phone',
+          'googleMapsUrl',
+          'latitude',
+          'longitude',
+          'clientUpdatedAt',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /sub_accounts/{accountId} {
+      allow get, delete: if isAdmin() && isValidId(accountId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(accountId) &&
+        isValidSubAccount(incoming()) &&
+        incoming().id == accountId;
+      allow update: if isAdmin() &&
+        isValidId(accountId) &&
+        isValidSubAccount(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'roleTitle',
+          'pin',
+          'active',
+          'permissions',
+          'webAuthnCredentialId',
+          'attendanceLog',
+          'updatedAt'
+        ]);
+    }
+
+    match /eye_prints/{eyePrintId} {
+      allow get, delete: if isAdmin() && isValidId(eyePrintId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(eyePrintId) &&
+        isValidEyePrint(incoming()) &&
+        incoming().id == eyePrintId;
+      allow update: if isAdmin() &&
+        isValidId(eyePrintId) &&
+        isValidEyePrint(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().enrolledAt == existing().enrolledAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'label',
+          'eyeSide',
+          'ownerType',
+          'accountId',
+          'displayName',
+          'roleTitle',
+          'descriptor',
+          'irisHueMean',
+          'lateralAsymmetry',
+          'qualityScore',
+          'thumbnailDataUrl',
+          'updatedAt'
+        ]);
+    }
+
+    match /purchase_orders/{orderId} {
+      allow get, delete: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidPurchaseOrder(incoming()) &&
+        incoming().id == orderId;
+      allow update: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidPurchaseOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'poNumber',
+          'supplierName',
+          'supplierEmail',
+          'status',
+          'sentAt',
+          'notes',
+          'items',
+          'updatedAt'
+        ]);
+    }
+
+    match /completed_orders/{orderId} {
+      allow get, delete: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidCompletedOrder(incoming()) &&
+        incoming().id == orderId;
+      allow update: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidCompletedOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'orderNumber',
+          'customerName',
+          'source',
+          'status',
+          'items',
+          'updatedAt'
+        ]);
+    }
+
+    match /admin_config/{configId} {
+      allow get, delete: if isAdmin() && isValidId(configId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(configId) &&
+        configId in ['stock_alerts', 'admin_security', 'catalog_meta'] &&
+        isValidAdminConfig(incoming()) &&
+        incoming().kind == configId;
+      allow update: if isAdmin() &&
+        isValidId(configId) &&
+        configId in ['stock_alerts', 'admin_security', 'catalog_meta'] &&
+        isValidAdminConfig(incoming()) &&
+        incoming().kind == existing().kind &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'payload',
+          'updatedAt'
+        ]);
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

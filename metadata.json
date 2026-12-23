@@ -1,0 +1,6 @@
+{
+  "name": "صيدلية الرعاية — عروض ومنتجات الصيدلية",
+  "description": "تطبيق ويب متكامل لعرض منتجات وعروض الصيدلية وإدارة الأصناف وموقع الصيدلية الجغرافي باللغة العربية.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
